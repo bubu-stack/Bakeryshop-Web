@@ -1,0 +1,32 @@
+# Private database configuration
+WEB-INF/Config.properties
+
+# Compiled Java files
+*.class
+
+# Build and output folders
+build/
+dist/
+target/
+out/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Environment files and credentials
+.env
+.env.*
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db

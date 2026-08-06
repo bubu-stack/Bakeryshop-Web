@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bakery Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="topbar">
+        <div>
+          <h1>Bakery Shop – Choose Category</h1>
+          <p class="subtle">Pick your favourite desserts and place your order.</p>
+        </div>
+        
+
+		
+		<div class="top-actions">
+		  <button type="button" class="cart-btn" onclick="goToOrderSection()">
+		  🛒 <span id="cartCount">0</span>
+          <a href="orderhistory.html" class="btnSecondary">Search Order History</a>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="radio-row">
+          <label><input type="radio" name="catFilter" value="all" checked> All</label>
+          <label><input type="radio" name="catFilter" value="brownie"> Brownies</label>
+          <label><input type="radio" name="catFilter" value="cookie"> Cookies</label>
+          <label><input type="radio" name="catFilter" value="cupcake"> Cupcakes</label>
+        </div>
+
+        <div class="row">
+          <label for="maxPrice">Max price (optional):</label>
+          <input class="input" type="number" step="0.01" id="maxPrice" placeholder="e.g. 5.00">
+          <button type="button" class="btn" onclick="applyFilters()">Show Items</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Featured Items</h2>
+
+      <div id="productGrid" class="product-grid"></div>
+
+      <h2 class="section-title" id="orderSection">Select items to order</h2>
+
+      <form method="post" action="order" id="orderForm">
+        <fieldset class="customer-box">
+          <legend>Customer Details</legend>
+          <div class="customer-grid">
+            <div>
+              <label for="custName">Name:</label>
+              <input class="input" type="text" id="custName" name="custName" required>
+            </div>
+            <div>
+              <label for="custEmail">Email:</label>
+              <input class="input" type="email" id="custEmail" name="custEmail" required>
+            </div>
+            <div>
+              <label for="custPhone">Phone:</label>
+              <input class="input" type="text" id="custPhone" name="custPhone" required pattern="[0-9]{8,}">
+            </div>
+          </div>
+          <p class="subtle">Enter a valid email address • Phone: at least 8 digits</p>
+        </fieldset>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Select</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Flavor</th>
+                <th>Price</th>
+                <th>In Stock</th>
+                <th>Order Qty</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="productModal" class="modal hidden" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="close-btn" onclick="hideModal()">×</button>
+      <div class="modal-body">
+        <div class="modal-left">
+          <img id="modalImg" class="modal-image" src="" alt="">
+        </div>
+        <div class="modal-right">
+          <h2 id="modalName"></h2>
+          <p id="modalDesc" class="modal-desc"></p>
+
+          <div class="modal-footer">
+            <div class="modal-price" id="modalPrice"></div>
+
+            <div class="qty-control">
+              <button type="button" class="qty-btn" onclick="changeModalQty(-1)">−</button>
+              <input type="number" id="modalQty" value="1" min="1">
+              <button type="button" class="qty-btn" onclick="changeModalQty(1)">+</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn full-btn" onclick="addFromModal()">Add to cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Fudgy Brownie",
+        category: "brownie",
+        flavor: "classic",
+        price: 4.50,
+        qty: 49,
+        image: "images/fudgy-brownie.svg",
+        desc: "Gooey brownies baked to perfection, all-time favourite."
+      },
+      {
+        id: 2,
+        name: "Walnut Brownie",
+        category: "brownie",
+        flavor: "walnut",
+        price: 5.00,
+        qty: 37,
+        image: "images/walnut-brownie.svg",
+        desc: "With fresh walnuts, making a great combination in brownie."
+      },
+      {
+        id: 3,
+        name: "Choco Chip Cookie",
+        category: "cookie",
+        flavor: "chocolate chip",
+        price: 2.20,
+        qty: 80,
+        image: "images/choco-chip-cookie.svg",
+        desc: "Melty chocolate chip cookie, soft inside with exterior crust."
+      },
+      {
+        id: 4,
+        name: "Matcha Cookie",
+        category: "cookie",
+        flavor: "matcha",
+        price: 2.60,
+        qty: 60,
+        image: "images/matcha-cookie.svg",
+        desc: "Premium Japanese matcha, bitter-sweet with white chocolate chips."
+      },
+      {
+        id: 5,
+        name: "Vanilla Cupcake",
+        category: "cupcake",
+        flavor: "vanilla",
+        price: 3.80,
+        qty: 30,
+        image: "images/vanilla-cupcake.svg",
+        desc: "Fluffy and moist vanilla cupcakes with lightly sweetened frosting."
+      },
+      {
+        id: 6,
+        name: "Red Velvet Cupcake",
+        category: "cupcake",
+        flavor: "red velvet",
+        price: 4.20,
+        qty: 25,
+        image: "images/red-velvet-cupcake.svg",
+        desc: "Mild cocoa + tangy buttermilk with cream cheese frosting."
+      }
+    ];
+
+    let currentModalProduct = null;
+
+
+	function updateCartCount() {
+	  const checked = document.querySelectorAll('input[type="checkbox"][name="id"]:checked');
+	  document.getElementById("cartCount").textContent = checked.length;
+	}
+
+	function goToOrderSection() {
+	  const section = document.getElementById("orderSection");
+	  if (section) {
+		section.scrollIntoView({ behavior: "smooth", block: "start" });
+	  }
+	}
+	
+    function renderProducts(list) {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = "";
+
+      list.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <div class="product-image-wrap">
+            <img src="${p.image}" alt="${p.name}" class="product-image">
+          </div>
+          <h3>${p.name}</h3>
+          <p class="product-desc">${p.desc}</p>
+          <div class="product-bottom">
+            <span class="price">S$ ${p.price.toFixed(2)}</span>
+            <button type="button" class="btnSecondary" onclick="showModal(${p.id})">View</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderOrderTable() {
+      const tbody = document.getElementById("orderTableBody");
+      tbody.innerHTML = "";
+
+      products.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" name="id" value="${p.id}" id="check_${p.id}"></td>
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${p.category}</td>
+          <td>${p.flavor}</td>
+          <td>${p.price.toFixed(2)}</td>
+          <td>${p.qty}</td>
+          <td><input class="qty-input" type="number" name="qty_${p.id}" id="qty_${p.id}" value="1" min="1" max="${p.qty}"></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyFilters() {
+      const selected = document.querySelector('input[name="catFilter"]:checked').value;
+      const maxPriceVal = document.getElementById("maxPrice").value.trim();
+
+      let list = [...products];
+
+      if (selected !== "all") {
+        list = list.filter(p => p.category === selected);
+      }
+
+      if (maxPriceVal !== "") {
+        const maxPrice = parseFloat(maxPriceVal);
+        if (!isNaN(maxPrice)) {
+          list = list.filter(p => p.price <= maxPrice);
+        }
+      }
+
+      renderProducts(list);
+    }
+
+    function showModal(id) {
+      currentModalProduct = products.find(p => p.id === id);
+      if (!currentModalProduct) return;
+
+      document.getElementById("modalImg").src = currentModalProduct.image;
+      document.getElementById("modalImg").alt = currentModalProduct.name;
+      document.getElementById("modalName").textContent = currentModalProduct.name;
+      document.getElementById("modalDesc").textContent = currentModalProduct.desc;
+      document.getElementById("modalPrice").textContent = "S$ " + currentModalProduct.price.toFixed(2);
+      document.getElementById("modalQty").value = 1;
+
+      document.getElementById("productModal").classList.remove("hidden");
+    }
+
+    function hideModal() {
+      document.getElementById("productModal").classList.add("hidden");
+    }
+
+    function closeModal(event) {
+      if (event.target.id === "productModal") {
+        hideModal();
+      }
+    }
+
+    function changeModalQty(delta) {
+      const input = document.getElementById("modalQty");
+      let val = parseInt(input.value || "1", 10);
+      val += delta;
+      if (val < 1) val = 1;
+      input.value = val;
+    }
+
+    function addFromModal() {
+      if (!currentModalProduct) return;
+
+      const checkbox = document.getElementById("check_" + currentModalProduct.id);
+      const qtyInput = document.getElementById("qty_" + currentModalProduct.id);
+      const modalQty = parseInt(document.getElementById("modalQty").value || "1", 10);
+
+      checkbox.checked = true;
+      qtyInput.value = modalQty;
+	  updateCartCount();
+
+      hideModal();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    renderProducts(products);
+    renderOrderTable();
+	
+	document.addEventListener("change", function(e) {
+	  if (e.target.matches('input[type="checkbox"][name="id"]')) {
+		updateCartCount();
+	  }
+	});
+  </script>
+</body>
+</html>
